@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday Vee 🎂</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f6e7d4,#d8b896);font-family:system-ui,sans-serif;color:#3b2314;text-align:center;overflow-x:hidden}
+  .screen{display:none;max-width:520px;width:92%;padding:24px;animation:fade .6s}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  h1{font-size:1.8rem;margin:0 0 12px}
+  p{font-size:1.1rem;line-height:1.6}
+  input{padding:12px;font-size:1rem;width:100%;max-width:320px;border:2px solid #b98a62;border-radius:10px;margin:12px 0}
+  button{padding:12px 24px;font-size:1rem;border:0;border-radius:10px;background:#7b4a2d;color:#fff;cursor:pointer;margin:6px}
+  button:hover{background:#5e3620}
+  .bar{height:18px;background:#fff;border-radius:10px;overflow:hidden;margin:20px 0}
+  .fill{height:100%;width:0;background:#7b4a2d;transition:width .3s}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+  .grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:3px solid #fff;cursor:pointer;background:#ddd}
+  .grid img:hover{transform:scale(1.04)}
+  .reply{min-height:3em;font-weight:600;color:#7b4a2d}
+  #no{transition:left .15s,top .15s}
+  .msg{background:#fffaf3;padding:22px;border-radius:16px;text-align:left;box-shadow:0 6px 24px rgba(0,0,0,.1)}
+  canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- 0. EMAIL GATE -->
+<div class="screen active" id="s0">
+  <h1>🎁 A special gift is waiting</h1>
+  <p>Enter your email to unlock it.</p>
+  <input id="email" type="email" placeholder="your email">
+  <br><button onclick="checkEmail()">Unlock</button>
+  <p id="err" style="color:#c0262d"></p>
+</div>
+
+<!-- WRONG EMAIL -->
+<div class="screen" id="sx">
+  <h1>🚫 It's not your birthday</h1>
+  <p>This gift is not for you. Please go away. 😄</p>
+</div>
+
+<!-- 1. FAKE LOADING -->
+<div class="screen" id="s1">
+  <h1>Preparing Victoria's gift...</h1>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <p id="pct">0%</p>
+  <p id="loaderr" style="color:#c0262d;font-weight:700"></p>
+</div>
+
+<!-- 2. RUNAWAY BUTTON -->
+<div class="screen" id="s2">
+  <h1>Do you want your gift? 🎁</h1>
+  <button onclick="go(3)">YES</button>
+  <button id="no">NO</button>
+</div>
+
+<!-- 3. REVEAL -->
+<div class="screen" id="s3">
+  <h1>Your gift is... 🥁</h1>
+  <p><b>this website.</b><br>Built by your favorite broke developer.<br>But this developer has bigger plans for you. 😏</p>
+  <button onclick="go(4)">Continue</button>
+</div>
+
+<!-- 4. PHOTO QUESTION -->
+<div class="screen" id="s4">
+  <h1>Which picture is your favorite? 📸</h1>
+  <div class="grid">
+    <img src="photo1.jpg" alt="photo 1" onclick="pick(0)">
+    <img src="photo2.jpg" alt="photo 2" onclick="pick(1)">
+    <img src="photo3.jpg" alt="photo 3" onclick="pick(2)">
+    <img src="photo4.jpg" alt="photo 4" onclick="pick(3)">
+  </div>
+  <p class="reply" id="photoReply">Tap one. Choose wisely.</p>
+  <button onclick="go(5)">Next</button>
+</div>
+
+<!-- 5. FUNNY QUESTION -->
+<div class="screen" id="s5">
+  <h1>One last question 🤔</h1>
+  <p>Will you go out with me this weekend?</p>
+  <button onclick="ans(0)">Yes</button>
+  <button onclick="ans(1)">No</button>
+  <button onclick="ans(2)">I'll think about it</button>
+  <p class="reply" id="ansReply"></p>
+  <button id="toFinal" style="display:none" onclick="go(6)">Okay, what's next?</button>
+</div>
+
+<!-- 6. FINAL MESSAGE -->
+<div class="screen" id="s6">
+  <h1>Happy Birthday, Vee! 🎂💜</h1>
+  <div class="msg">
+    <p>Happy birthday Vee,</p>
+    <p>It is so good to have you in my life. You are so fun to be around, and you always make me feel comfortable, just as I am. Not everyone can do that for another person, and you do it without even trying.</p>
+    <p>I hope you stay strong, because the world needs your light, and I need my friend. I pray that we all grow together and succeed together, and that one day we look back and laugh at how far we came.</p>
+    <p>And Agbebange, one more thing: that big forehead of yours has plenty of room for all your big dreams. 😄 You are beautiful, inside and out.</p>
+    <p>Happy birthday. I'm always in your corner. 💜</p>
+  </div>
+</div>
+
+<script>
+// ====== EDIT THESE ======
+const HER_EMAIL = "yayavictoria82@gmail.com";   // <-- put Victoria's real email here
+const PHOTO_REPLIES = [
+  "The rooftop one! You were smiling at me like I just said something very smart. 😎",
+  "The glasses one. You looked like the smartest person on campus. 🤓",
+  "The suit one. We looked like we were about to sign a million-dollar deal. 💼😂",
+  "The leopard dress one. You came to the event dressed to impress. 🐆🔥"
+];
+const ANS_REPLIES = [
+  "Wow, a real answer?! Who are you and what did you do with Vee? 😳",
+  "Ouch. Straight to the heart. 💔",
+  "Classic Victoria. I'm still waiting for answers from years ago. 😂"
+];
+// ========================
+
+const $ = id => document.getElementById(id);
+function go(n){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $('s'+n).classList.add('active');
+  if(n===1) startLoading();
+  if(n===6) confetti();
+}
+function checkEmail(){
+  const v = $('email').value.trim().toLowerCase();
+  if(!v){ $('err').textContent = "Please type your email."; return; }
+  if(v === HER_EMAIL.toLowerCase()){ go(1); }
+  else { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $('sx').classList.add('active'); }
+}
+function startLoading(){
+  let p = 0;
+  const t = setInterval(() => {
+    p += Math.random()*9 + 3;
+    if(p >= 99){
+      p = 99; clearInterval(t);
+      $('loaderr').textContent = "Error: budget not found 😭";
+      setTimeout(() => go(2), 2500);
+    }
+    $('fill').style.width = p + '%';
+    $('pct').textContent = Math.floor(p) + '%';
+  }, 250);
+}
+// runaway NO button
+const no = $('no');
+function run(){
+  no.style.position = 'fixed';
+  no.style.left = Math.random()*(innerWidth-100) + 'px';
+  no.style.top = Math.random()*(innerHeight-60) + 'px';
+}
+no.addEventListener('mouseover', run);
+no.addEventListener('touchstart', e => { e.preventDefault(); run(); });
+no.addEventListener('click', run);
+function pick(i){ $('photoReply').textContent = PHOTO_REPLIES[i]; }
+function ans(i){ $('ansReply').textContent = ANS_REPLIES[i]; $('toFinal').style.display = 'inline-block'; }
+
+// confetti
+function confetti(){
+  const c = $('c'), x = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  const bits = Array.from({length:140}, () => ({
+    x: Math.random()*c.width, y: -Math.random()*c.height,
+    s: 4+Math.random()*6, v: 2+Math.random()*3,
+    col: `hsl(${20+Math.random()*35},70%,${40+Math.random()*25}%)`
+  }));
+  (function draw(){
+    x.clearRect(0,0,c.width,c.height);
+    bits.forEach(b => {
+      b.y += b.v; if(b.y > c.height) b.y = -10;
+      x.fillStyle = b.col; x.fillRect(b.x, b.y, b.s, b.s);
+    });
+    requestAnimationFrame(draw);
+  })();
+}
+</script>
+</body>
+</html>
